@@ -47,27 +47,39 @@
         @else
             <div class="tv-watch-list">
                 @foreach($watches as $watch)
+                    @php $ep = $watch->episode; @endphp
                     <div class="tv-watch-item">
-                        <div class="tv-watch-item__date">
-                            {{ $watch->formattedWatchedAt() }}
+                        <div class="tv-watch-item__thumb">
+                            @if($ep->stillUrl())
+                                <img src="{{ $ep->stillUrl() }}" alt="{{ $ep->name }}" class="tv-watch-item__thumb-img">
+                            @else
+                                <div class="tv-watch-item__thumb-placeholder"></div>
+                            @endif
                         </div>
-                        <div class="tv-watch-item__series">
-                            <a href="{{ route('tv.show', $watch->episode->season->series) }}"
-                               class="tv-watch-item__series-name">
-                                {{ $watch->episode->season->series->name_en ?? $watch->episode->season->series->name }}
-                            </a>
+                        <div class="tv-watch-item__body">
+                            <div class="tv-watch-item__title-row">
+                                <a href="{{ route('tv.show', $ep->season->series) }}"
+                                   class="tv-watch-item__series-name">
+                                    {{ $ep->season->series->name_en ?? $ep->season->series->name }}
+                                </a>
+                                <span class="tv-watch-item__sep">·</span>
+                                <span class="tv-watch-item__season">{{ $ep->season->name }}</span>
+                                <span class="tv-watch-item__sep">·</span>
+                                <span class="tv-watch-item__ep-num">E{{ str_pad($ep->episode_number, 2, '0', STR_PAD_LEFT) }}</span>
+                            </div>
+                            <div class="tv-watch-item__ep-name">{{ $ep->name }}</div>
+                            <div class="tv-watch-item__meta">
+                                <span class="tv-watch-item__date">{{ $watch->formattedWatchedAt() }}</span>
+                                @if($ep->runtime)
+                                    <span class="tv-watch-item__sep">·</span>
+                                    <span class="tv-watch-item__runtime">{{ $ep->runtime }} min</span>
+                                @endif
+                                @if($watch->rating)
+                                    <span class="tv-watch-item__sep">·</span>
+                                    <span class="tv-watch-item__rating">★ {{ $watch->rating }}</span>
+                                @endif
+                            </div>
                         </div>
-                        <div class="tv-watch-item__episode">
-                            <span class="tv-watch-item__season">{{ $watch->episode->season->name }}</span>
-                            <span class="tv-watch-item__sep">·</span>
-                            <span class="tv-watch-item__ep-num">
-                                E{{ str_pad($watch->episode->episode_number, 2, '0', STR_PAD_LEFT) }}
-                            </span>
-                            <span class="tv-watch-item__ep-name">{{ $watch->episode->name }}</span>
-                        </div>
-                        @if($watch->rating)
-                            <span class="tv-watch-item__rating">★ {{ $watch->rating }}</span>
-                        @endif
                     </div>
                 @endforeach
             </div>

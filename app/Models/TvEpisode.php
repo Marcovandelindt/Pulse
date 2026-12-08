@@ -22,8 +22,15 @@ final class TvEpisode extends Model
 
     protected $fillable = [
         'tv_season_id', 'tmdb_id', 'name', 'overview',
-        'episode_number', 'air_date', 'runtime', 'vote_average',
+        'episode_number', 'air_date', 'runtime', 'vote_average', 'still_path',
     ];
+
+    const string TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/w300';
+
+    public function stillUrl(): ?string
+    {
+        return $this->still_path ? self::TMDB_IMAGE_BASE . $this->still_path : null;
+    }
 
     protected function casts(): array
     {
