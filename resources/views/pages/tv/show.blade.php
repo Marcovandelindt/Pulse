@@ -355,6 +355,9 @@ foreach ($series->seasons as $season) {
                                                         <span>{{ $episode->runtime }} min</span>
                                                     @endif
                                                 </div>
+                                                @if ($episode->overview)
+                                                    <div class="media-episode__overview">{{ $episode->overview }}</div>
+                                                @endif
                                                 <div class="media-episode__pills" x-show="watchesForEpisode({{ $episode->id }}).length > 0" style="display:none;">
                                                     <template x-for="watch in watchesForEpisode({{ $episode->id }})" :key="watch.id">
                                                         <span class="ep-watch-badge">
