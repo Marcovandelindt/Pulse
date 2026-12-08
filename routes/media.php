@@ -37,6 +37,7 @@ Route::prefix('tv')->name('tv.')->group(function () {
     Route::get('/{series}', [TvSeriesController::class, 'show'])->name('show');
     Route::patch('/{series}/rating', [TvSeriesController::class, 'rate'])->name('rating');
     Route::patch('/{series}/favorite', [TvSeriesController::class, 'favorite'])->name('favorite');
+    Route::post('/episodes/watches/bulk', [TvWatchController::class, 'bulkStoreEpisodes'])->name('episodes.watches.bulk');
     Route::post('/episodes/{episode}/watches', [TvWatchController::class,  'store'])->name('episodes.watches.store');
     Route::post('/episodes/{episode}/watches/bulk-up-to', [TvWatchController::class, 'bulkUpTo'])->name('episodes.watches.bulk-up-to');
     Route::post('/seasons/{season}/watches/bulk', [TvWatchController::class, 'bulkStoreSeason'])->name('seasons.watches.bulk');

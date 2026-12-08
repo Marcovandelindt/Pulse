@@ -311,6 +311,14 @@ foreach ($series->seasons as $season) {
                                     @click.stop="openBulkWatchSeason({{ $season->id }}, '{{ addslashes($season->name) }}')">
                                 Mark all watched
                             </button>
+                            <button type="button"
+                                    class="btn btn--secondary btn--sm media-season__bulk-btn"
+                                    @click.stop="toggleSelectionMode()"
+                                    x-show="isSeasonOpen({{ $season->id }})"
+                                    style="display:none;"
+                                    :class="selectionMode ? 'btn--active' : ''">
+                                <span x-text="selectionMode ? 'Done' : 'Select'"></span>
+                            </button>
                         </div>
 
                         <div class="media-season__body"
@@ -323,8 +331,16 @@ foreach ($series->seasons as $season) {
                                 <div class="media-episodes">
                                     @foreach ($season->episodes as $episode)
                                         <div class="media-episode"
-                                             :class="isWatched({{ $episode->id }}) ? 'media-episode--watched' : ''"
-                                             @click="openAddWatch({{ $episode->id }}, '{{ addslashes($episode->name) }}')">
+                                             :class="{
+                                                 'media-episode--watched':  !selectionMode && isWatched({{ $episode->id }}),
+                                                 'media-episode--selected': selectionMode && isSelected({{ $episode->id }}),
+                                             }"
+                                             @click="selectionMode ? toggleEpisodeSelection({{ $episode->id }}) : openAddWatch({{ $episode->id }}, '{{ addslashes($episode->name) }}')">
+                                            <div class="media-episode__select-check"
+                                                 x-show="selectionMode"
+                                                 style="display:none;"
+                                                 :class="isSelected({{ $episode->id }}) ? 'media-episode__select-check--active' : ''">
+                                            </div>
                                             <div class="media-episode__number">
                                                 E{{ str_pad($episode->episode_number, 2, '0', STR_PAD_LEFT) }}
                                             </div>
@@ -356,6 +372,8 @@ foreach ($series->seasons as $season) {
                                                 class="btn btn--secondary btn--sm media-episode__up-to"
                                                 @click.stop="openUpToWatch({{ $episode->id }}, '{{ addslashes($episode->name) }}')"
                                                 title="Mark all episodes up to here as watched"
+                                                x-show="!selectionMode"
+                                                style="display:none;"
                                             >↑ Up to here</button>
                                         </div>
                                     @endforeach
@@ -367,6 +385,19 @@ foreach ($series->seasons as $season) {
             </div>
         @endif
 
+    </div>
+
+    {{-- Episode selection action bar --}}
+    <div class="episode-select-bar"
+         x-show="selectionMode && selectedEpisodes.length > 0"
+         x-transition
+         style="display:none;">
+        <span class="episode-select-bar__count"
+              x-text="`${selectedEpisodes.length} episode${selectedEpisodes.length !== 1 ? 's' : ''} selected`"></span>
+        <div class="episode-select-bar__actions">
+            <button type="button" @click="selectedEpisodes = []" class="btn btn--secondary btn--sm">Clear</button>
+            <button type="button" @click="openEpisodeBulkWatch()" class="btn btn--primary btn--sm">Mark watched</button>
+        </div>
     </div>
 
     {{-- Add Watch modal --}}
@@ -493,6 +524,71 @@ foreach ($series->seasons as $season) {
             <div class="modal__footer">
                 <button type="button" @click="seasonBulkOpen = false" class="btn btn--secondary">Cancel</button>
                 <button type="button" @click="bulkWatchSeason()" class="btn btn--primary">Mark all watched</button>
+            </div>
+        </div>
+    </div>
+
+    {{-- Episode selection bulk mark watched modal --}}
+    <div class="modal" x-show="episodeBulkOpen" x-transition style="display:none;">
+        <div class="modal__backdrop" @click="episodeBulkOpen = false"></div>
+        <div class="modal__panel">
+            <div class="modal__header">
+                <h2 class="modal__title">Mark selected episodes as watched</h2>
+                <button @click="episodeBulkOpen = false" class="btn btn--icon btn--secondary" type="button">&times;</button>
+            </div>
+            <p class="text-sm text-[var(--color-text-muted)] mb-4">
+                This will mark <strong x-text="selectedEpisodes.length"></strong>
+                <span x-text="selectedEpisodes.length === 1 ? 'episode' : 'episodes'"></span> as watched once.
+            </p>
+            <div class="flex flex-col gap-4">
+                <div class="form-group">
+                    <label class="form-label">When did you watch?</label>
+                    <div class="flex flex-col gap-2 mt-2">
+                        <label class="flex items-center gap-2 text-sm text-[var(--color-text-muted)] cursor-pointer">
+                            <input type="radio" x-model="episodeBulkDateMode" value="month_year"> Month + Year
+                        </label>
+                        <label class="flex items-center gap-2 text-sm text-[var(--color-text-muted)] cursor-pointer">
+                            <input type="radio" x-model="episodeBulkDateMode" value="year"> Year only
+                        </label>
+                        <label class="flex items-center gap-2 text-sm text-[var(--color-text-muted)] cursor-pointer">
+                            <input type="radio" x-model="episodeBulkDateMode" value="exact"> Exact date
+                        </label>
+                        <label class="flex items-center gap-2 text-sm text-[var(--color-text-muted)] cursor-pointer">
+                            <input type="radio" x-model="episodeBulkDateMode" value="none"> No date
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group" x-show="episodeBulkDateMode === 'month_year'">
+                    <div class="flex gap-2">
+                        <select x-model="episodeBulkMonth" class="form-select" style="flex: 1; min-width: 0;">
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                        <input type="number" x-model="episodeBulkYear" class="form-input" style="width: 5rem;"
+                               min="1900" max="{{ today()->year }}" placeholder="{{ today()->year }}">
+                    </div>
+                </div>
+                <div class="form-group" x-show="episodeBulkDateMode === 'year'">
+                    <input type="number" x-model="episodeBulkYear" class="form-input"
+                           min="1900" max="{{ today()->year }}" placeholder="{{ today()->year }}">
+                </div>
+                <div class="form-group" x-show="episodeBulkDateMode === 'exact'">
+                    <input type="date" x-model="episodeBulkDate" class="form-input" max="{{ today()->format('Y-m-d') }}">
+                </div>
+            </div>
+            <div class="modal__footer">
+                <button type="button" @click="episodeBulkOpen = false" class="btn btn--secondary">Cancel</button>
+                <button type="button" @click="bulkWatchEpisodes()" class="btn btn--primary">Mark watched</button>
             </div>
         </div>
     </div>

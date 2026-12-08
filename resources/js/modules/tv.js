@@ -190,6 +190,14 @@ export function registerTvComponents() {
         seasonBulkYear: String(new Date().getFullYear()),
         seasonBulkMonth: String(new Date().getMonth() + 1),
 
+        selectionMode: false,
+        selectedEpisodes: [],
+        episodeBulkOpen: false,
+        episodeBulkDateMode: 'year',
+        episodeBulkDate: new Date().toISOString().slice(0, 10),
+        episodeBulkYear: String(new Date().getFullYear()),
+        episodeBulkMonth: String(new Date().getMonth() + 1),
+
         refreshing: false,
 
         init() {
@@ -330,6 +338,58 @@ export function registerTvComponents() {
             });
             const data = await res.json();
             this.$dispatch('toast', { message: `Marked ${data.episodes_watched} episodes as watched!`, type: 'success' });
+            setTimeout(() => window.location.reload(), 1500);
+        },
+
+        toggleSelectionMode() {
+            this.selectionMode = !this.selectionMode;
+            if (!this.selectionMode) this.selectedEpisodes = [];
+        },
+
+        isSelected(id) { return this.selectedEpisodes.includes(id); },
+
+        toggleEpisodeSelection(id) {
+            if (this.isSelected(id)) {
+                this.selectedEpisodes = this.selectedEpisodes.filter(e => e !== id);
+            } else {
+                this.selectedEpisodes.push(id);
+            }
+        },
+
+        openEpisodeBulkWatch() {
+            if (this.selectedEpisodes.length === 0) return;
+            this.episodeBulkOpen = true;
+        },
+
+        async bulkWatchEpisodes() {
+            this.episodeBulkOpen = false;
+
+            let watchedAt     = null;
+            let yearOnly      = false;
+            let monthYearOnly = false;
+            if (this.episodeBulkDateMode === 'exact') {
+                watchedAt = this.episodeBulkDate;
+            } else if (this.episodeBulkDateMode === 'year') {
+                watchedAt = this.episodeBulkYear + '-01-01';
+                yearOnly  = true;
+            } else if (this.episodeBulkDateMode === 'month_year') {
+                const m = this.episodeBulkMonth.padStart(2, '0');
+                watchedAt     = this.episodeBulkYear + '-' + m + '-01';
+                monthYearOnly = true;
+            }
+
+            const res = await fetch('/tv/episodes/watches/bulk', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf() },
+                body: JSON.stringify({
+                    episode_ids:   this.selectedEpisodes,
+                    watched_at:    watchedAt,
+                    year_only:     yearOnly,
+                    month_year_only: monthYearOnly,
+                }),
+            });
+            const data = await res.json();
+            this.$dispatch('toast', { message: `${data.episodes_watched} episodes marked as watched!`, type: 'success' });
             setTimeout(() => window.location.reload(), 1500);
         },
 

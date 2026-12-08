@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Media\Tv;
 
+use App\Actions\Media\Tv\BulkMarkEpisodesWatched;
 use App\Actions\Media\Tv\BulkMarkSeasonWatched;
 use App\Actions\Media\Tv\BulkMarkSeriesWatched;
 use App\Actions\Media\Tv\BulkMarkUpToEpisode;
@@ -11,6 +12,7 @@ use App\Actions\Media\Tv\DeleteEpisodeWatch;
 use App\Actions\Media\Tv\EpisodeWatchData;
 use App\Actions\Media\Tv\MarkEpisodeWatched;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Media\BulkWatchEpisodesRequest;
 use App\Http\Requests\Media\BulkWatchRequest;
 use App\Http\Requests\Media\MarkEpisodeWatchedRequest;
 use App\Models\EpisodeWatch;
@@ -69,6 +71,27 @@ final class TvWatchController extends Controller
             : null;
 
         $count = $action->handle($season, $watchedAt, (bool) $request->validated('year_only', false), (bool) $request->validated('month_year_only', false));
+
+        return response()->json(['episodes_watched' => $count]);
+    }
+
+    public function bulkStoreEpisodes(
+        BulkWatchEpisodesRequest $request,
+        BulkMarkEpisodesWatched $action,
+    ): JsonResponse {
+        $episodes = TvEpisode::with('season.series')
+            ->findMany($request->validated('episode_ids'));
+
+        $watchedAt = $request->validated('watched_at')
+            ? Carbon::parse($request->validated('watched_at'))
+            : null;
+
+        $count = $action->handle(
+            $episodes,
+            $watchedAt,
+            (bool) $request->validated('year_only', false),
+            (bool) $request->validated('month_year_only', false),
+        );
 
         return response()->json(['episodes_watched' => $count]);
     }
