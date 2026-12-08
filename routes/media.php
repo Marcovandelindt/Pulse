@@ -13,6 +13,7 @@ use App\Http\Controllers\Media\Tv\TvSearchController;
 use App\Http\Controllers\Media\Tv\TvSeriesController;
 use App\Http\Controllers\Media\Tv\TvStatsController;
 use App\Http\Controllers\Media\Tv\TvWatchController;
+use App\Http\Controllers\Media\Tv\TvWatchHistoryController;
 use App\Http\Controllers\PeopleController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,7 @@ Route::prefix('tv')->name('tv.')->group(function () {
     Route::get('/stats', [TvStatsController::class,  'index'])->name('stats');
     Route::post('/search', [TvSearchController::class, 'index'])->name('search');
     Route::post('/', [TvSeriesController::class, 'store'])->name('store');
+    Route::get('/{series}/watches', [TvWatchHistoryController::class, 'index'])->name('watches.index');
     Route::get('/{series}', [TvSeriesController::class, 'show'])->name('show');
     Route::patch('/{series}/rating', [TvSeriesController::class, 'rate'])->name('rating');
     Route::patch('/{series}/favorite', [TvSeriesController::class, 'favorite'])->name('favorite');

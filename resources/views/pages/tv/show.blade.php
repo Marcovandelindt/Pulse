@@ -90,6 +90,7 @@ foreach ($series->seasons as $season) {
                                 {{ $series->exclude_cast ? '⊘ Geen acteurs' : 'Acteurs' }}
                             </button>
                         </form>
+                        <a href="{{ route('tv.watches.index', $series) }}" class="btn btn--secondary btn--sm">Watch history</a>
                         <button type="button" @click="removeSeries()" class="btn btn--danger btn--sm">Remove</button>
                         <a href="{{ route('tv.index') }}" class="btn btn--secondary btn--sm">&larr; Back</a>
                     </div>
