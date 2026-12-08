@@ -33,6 +33,7 @@ Route::prefix('movies')->name('movies.')->group(function () {
 Route::prefix('tv')->name('tv.')->group(function () {
     Route::get('/', [TvSeriesController::class, 'index'])->name('index');
     Route::get('/stats', [TvStatsController::class,  'index'])->name('stats');
+    Route::get('/watches', [TvWatchHistoryController::class, 'global'])->name('watches.global');
     Route::post('/search', [TvSearchController::class, 'index'])->name('search');
     Route::post('/', [TvSeriesController::class, 'store'])->name('store');
     Route::get('/{series}/watches', [TvWatchHistoryController::class, 'index'])->name('watches.index');

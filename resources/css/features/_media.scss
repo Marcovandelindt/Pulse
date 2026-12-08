@@ -947,6 +947,27 @@
     font-variant-numeric: tabular-nums;
 }
 
+.tv-watch-item__series {
+    width:       10rem;
+    flex-shrink: 0;
+    min-width:   0;
+}
+
+.tv-watch-item__series-name {
+    font-size:     0.875rem;
+    font-weight:   500;
+    color:         var(--color-text-primary);
+    white-space:   nowrap;
+    overflow:      hidden;
+    text-overflow: ellipsis;
+    display:       block;
+    text-decoration: none;
+}
+
+.tv-watch-item__series-name:hover {
+    text-decoration: underline;
+}
+
 .tv-watch-item__ep-name {
     color:         var(--color-text-primary);
     white-space:   nowrap;

@@ -34,4 +34,27 @@ final class TvWatchHistoryController extends Controller
 
         return view('pages.tv.watches', compact('series', 'watches', 'seasons', 'seasonId'));
     }
+
+    public function global(Request $request): View
+    {
+        $seriesId = $request->query('series');
+
+        $query = EpisodeWatch::query()
+            ->join('tv_episodes', 'episode_watches.tv_episode_id', '=', 'tv_episodes.id')
+            ->join('tv_seasons', 'tv_episodes.tv_season_id', '=', 'tv_seasons.id')
+            ->join('tv_series', 'tv_seasons.tv_series_id', '=', 'tv_series.id')
+            ->select('episode_watches.*')
+            ->with(['episode.season.series'])
+            ->orderByRaw('episode_watches.watched_at IS NULL, episode_watches.watched_at DESC')
+            ->orderByDesc('episode_watches.created_at');
+
+        if ($seriesId) {
+            $query->where('tv_series.id', $seriesId);
+        }
+
+        $watches    = $query->paginate(50)->withQueryString();
+        $allSeries  = TvSeries::orderBy('name')->get(['id', 'name', 'name_en']);
+
+        return view('pages.tv.watches-global', compact('watches', 'allSeries', 'seriesId'));
+    }
 }
