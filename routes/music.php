@@ -9,6 +9,7 @@ use App\Http\Controllers\Music\MusicDashboardController;
 use App\Http\Controllers\Music\MusicStatsController;
 use App\Http\Controllers\Music\ObsessionController;
 use App\Http\Controllers\Music\PlayTimeContextController;
+use App\Http\Controllers\Music\SpotifyDiscoveryPlaylistController;
 use App\Http\Controllers\Music\SpotifyPlaylistController;
 use App\Http\Controllers\Music\TrackController;
 use App\Http\Controllers\Music\TrackGameController;
@@ -32,6 +33,7 @@ Route::prefix('music')->name('music.')->middleware('spotify.connected')->group(f
     Route::put('/tracks/{track}/game', [TrackGameController::class, 'update'])->name('tracks.game.update');
     Route::delete('/tracks/{track}/game', [TrackGameController::class, 'destroy'])->name('tracks.game.destroy');
     Route::post('/playlists', [SpotifyPlaylistController::class, 'store'])->name('playlists.store');
+    Route::post('/playlists/discovery', [SpotifyDiscoveryPlaylistController::class, 'store'])->name('playlists.discovery.store');
     Route::get('/playlists/{playlist}', [SpotifyPlaylistController::class, 'show'])->name('playlists.show');
     Route::delete('/playlists/{playlist}', [SpotifyPlaylistController::class, 'destroy'])->name('playlists.destroy');
     Route::get('/albums/{album}', [AlbumController::class, 'show'])->name('albums.show');

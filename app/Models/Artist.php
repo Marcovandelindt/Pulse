@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
+ * @property string|null $spotify_artist_id
  * @property array<int, string>|null $genres
  */
 final class Artist extends Model
@@ -21,6 +22,7 @@ final class Artist extends Model
         ];
     }
 
+    /** @return BelongsToMany<Track, $this> */
     public function tracks(): BelongsToMany
     {
         return $this->belongsToMany(Track::class, 'track_artists')

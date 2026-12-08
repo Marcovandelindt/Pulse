@@ -2,12 +2,15 @@
 
     <div x-data="{
         playlistOpen: {{ $errors->isNotEmpty() || old('period_type') ? 'true' : 'false' }},
+        discoveryOpen: false,
         period: '{{ old('period_type', 'last_30_days') }}',
         year: {{ old('year', now()->year) }},
         from: '{{ old('from', '') }}',
         to: '{{ old('to', '') }}',
         limit: {{ old('track_limit', 50) }},
+        discoveryLimit: 30,
         customName: '{{ old('playlist_name', '') }}',
+        discoveryName: 'Discover — {{ now()->format('M Y') }}',
         get autoName() {
             const y = this.year || {{ now()->year }};
             const names = {
@@ -21,12 +24,19 @@
         },
         get name() { return this.customName || this.autoName; },
         open() { this.customName = ''; this.playlistOpen = true; },
-    }" @keydown.escape.window="playlistOpen = false">
+        openDiscovery() { this.discoveryOpen = true; },
+    }" @keydown.escape.window="playlistOpen = false; discoveryOpen = false">
 
     <x-layout.page-header title="Music">
         <x-slot:actions>
             <a href="{{ route('music.stats') }}" class="btn btn--secondary btn--sm">Stats</a>
             <a href="{{ route('music.import.index') }}" class="btn btn--secondary btn--sm">Import</a>
+            <button @click="openDiscovery()" class="btn btn--secondary btn--sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.091Z" />
+                </svg>
+                Discover
+            </button>
             <button @click="open()" class="btn btn--secondary btn--sm">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 1 1-.99-3.467l2.31-.661a2.25 2.25 0 0 0 1.632-2.163Zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 0 1-.99-3.467l2.31-.661A2.25 2.25 0 0 0 9 15.553Z" />
@@ -326,7 +336,8 @@
             <div class="playlist-list">
                 @foreach($playlists as $playlist)
                     @php
-                        $periodLabel = match($playlist->period_type) {
+                        $isDiscovery = $playlist->isDiscovery();
+                        $periodLabel = $isDiscovery ? 'Discovery' : match($playlist->period_type) {
                             'last_30_days'  => 'Last 30 days',
                             'last_6_months' => 'Last 6 months',
                             'this_year'     => 'This year',
@@ -337,9 +348,15 @@
                     @endphp
                     <div class="playlist-row">
                         <div class="playlist-row__icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 1 1-.99-3.467l2.31-.661a2.25 2.25 0 0 0 1.632-2.163Zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 0 1-.99-3.467l2.31-.661A2.25 2.25 0 0 0 9 15.553Z" />
-                            </svg>
+                            @if($isDiscovery)
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.091Z" />
+                                </svg>
+                            @else
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 1 1-.99-3.467l2.31-.661a2.25 2.25 0 0 0 1.632-2.163Zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 0 1-.99-3.467l2.31-.661A2.25 2.25 0 0 0 9 15.553Z" />
+                                </svg>
+                            @endif
                         </div>
                         <div class="playlist-row__info">
                             <a href="{{ route('music.playlists.show', $playlist) }}" class="playlist-row__name">{{ $playlist->name }}</a>
@@ -476,6 +493,75 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 1 1-.99-3.467l2.31-.661a2.25 2.25 0 0 0 1.632-2.163Zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 0 1-.99-3.467l2.31-.661A2.25 2.25 0 0 0 9 15.553Z" />
                         </svg>
                         Create playlist
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Discovery playlist modal --}}
+    <div x-show="discoveryOpen" x-cloak class="playlist-modal" @click.self="discoveryOpen = false">
+        <div class="playlist-modal__panel">
+            <div class="playlist-modal__header">
+                <span class="playlist-modal__title">Discover new music</span>
+                <button class="playlist-modal__close" @click="discoveryOpen = false">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form method="POST" action="{{ route('music.playlists.discovery.store') }}" class="playlist-modal__body">
+                @csrf
+
+                <p class="playlist-modal__note" style="margin-bottom: 1rem;">
+                    Pulse picks your top artists &amp; tracks from the last 3 months, asks Spotify for recommendations, and filters out everything you've already heard.
+                </p>
+
+                {{-- Track limit --}}
+                <div class="playlist-field">
+                    <label class="playlist-field__label" for="disc-limit">
+                        Tracks
+                        <span class="playlist-field__count" x-text="discoveryLimit"></span>
+                    </label>
+                    <input
+                        id="disc-limit"
+                        type="range"
+                        name="track_limit"
+                        x-model="discoveryLimit"
+                        min="10"
+                        max="100"
+                        step="5"
+                        class="playlist-range"
+                    >
+                    <div class="playlist-range-labels">
+                        <span>10</span><span>100</span>
+                    </div>
+                    @error('track_limit') <span class="playlist-field__error">{{ $message }}</span> @enderror
+                </div>
+
+                {{-- Playlist name --}}
+                <div class="playlist-field">
+                    <label class="playlist-field__label" for="disc-name">Playlist name</label>
+                    <input
+                        id="disc-name"
+                        type="text"
+                        name="playlist_name"
+                        x-model="discoveryName"
+                        class="form-input"
+                        maxlength="100"
+                        required
+                    >
+                    @error('playlist_name') <span class="playlist-field__error">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="playlist-modal__footer">
+                    <button type="button" class="btn btn--secondary btn--sm" @click="discoveryOpen = false">Cancel</button>
+                    <button type="submit" class="btn btn--primary btn--sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.091Z" />
+                        </svg>
+                        Generate playlist
                     </button>
                 </div>
             </form>

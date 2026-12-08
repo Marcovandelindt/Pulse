@@ -13,7 +13,8 @@
     </x-layout.page-header>
 
     @php
-        $periodLabel = match($playlist->period_type) {
+        $isDiscovery = $playlist->isDiscovery();
+        $periodLabel = $isDiscovery ? 'Discovery' : match($playlist->period_type) {
             'last_30_days'  => 'Last 30 days',
             'last_6_months' => 'Last 6 months',
             'this_year'     => 'This year',
@@ -31,38 +32,75 @@
         <span class="playlist-detail-meta__text">Created {{ $playlist->created_at->format('M j, Y') }}</span>
     </div>
 
+    @if($isDiscovery && $playlist->seed_info)
+        <div class="playlist-seed-info">
+            <span class="playlist-seed-info__label">Based on:</span>
+            @foreach($playlist->seed_info['artists'] ?? [] as $artist)
+                <span class="badge badge--muted">{{ $artist['name'] }}</span>
+            @endforeach
+        </div>
+    @endif
+
     <x-ui.card>
-        @if($playlist->tracks->isEmpty())
-            <x-ui.empty-state title="No tracks" description="Track data was not saved for this playlist." />
-        @else
-            <div class="play-list">
-                @foreach($playlist->tracks as $track)
-                    <div class="play-item">
-                        <span class="playlist-track-pos">{{ $loop->iteration }}</span>
-                        @if($track->album?->image_url)
-                            <img src="{{ $track->album->image_url }}" alt="{{ $track->album?->name }}" class="play-item__cover">
-                        @else
-                            <div class="play-item__cover"></div>
-                        @endif
-                        <div class="play-item__info">
-                            <a href="{{ route('music.tracks.show', $track) }}" class="play-item__title">{{ $track->title }}</a>
-                            <div class="play-item__meta">
-                                @foreach($track->artists as $artist)
-                                    <a href="{{ route('music.artists.show', $artist) }}" class="hover:underline">{{ $artist->name }}</a>
-                                    @if(!$loop->last)<span> · </span>@endif
-                                @endforeach
-                                @if($track->album)
-                                    · <a href="{{ route('music.albums.show', $track->album) }}" class="hover:underline">{{ $track->album->name }}</a>
-                                @endif
+        @if($isDiscovery)
+            @if(empty($playlist->raw_tracks))
+                <x-ui.empty-state title="No tracks" description="Track data was not saved for this playlist." />
+            @else
+                <div class="play-list">
+                    @foreach($playlist->raw_tracks as $i => $track)
+                        <div class="play-item">
+                            <span class="playlist-track-pos">{{ $i + 1 }}</span>
+                            @if(!empty($track['album_image']))
+                                <img src="{{ $track['album_image'] }}" alt="{{ $track['album'] }}" class="play-item__cover">
+                            @else
+                                <div class="play-item__cover"></div>
+                            @endif
+                            <div class="play-item__info">
+                                <span class="play-item__title">{{ $track['name'] }}</span>
+                                <div class="play-item__meta">
+                                    {{ $track['artists'] }}
+                                    @if(!empty($track['album']))
+                                        · {{ $track['album'] }}
+                                    @endif
+                                </div>
                             </div>
                         </div>
-                        <div class="playlist-track-plays">
-                            <span class="playlist-track-plays__count">{{ $track->pivot->play_count }}</span>
-                            <span class="playlist-track-plays__label">plays</span>
+                    @endforeach
+                </div>
+            @endif
+        @else
+            @if($playlist->tracks->isEmpty())
+                <x-ui.empty-state title="No tracks" description="Track data was not saved for this playlist." />
+            @else
+                <div class="play-list">
+                    @foreach($playlist->tracks as $track)
+                        <div class="play-item">
+                            <span class="playlist-track-pos">{{ $loop->iteration }}</span>
+                            @if($track->album?->image_url)
+                                <img src="{{ $track->album->image_url }}" alt="{{ $track->album?->name }}" class="play-item__cover">
+                            @else
+                                <div class="play-item__cover"></div>
+                            @endif
+                            <div class="play-item__info">
+                                <a href="{{ route('music.tracks.show', $track) }}" class="play-item__title">{{ $track->title }}</a>
+                                <div class="play-item__meta">
+                                    @foreach($track->artists as $artist)
+                                        <a href="{{ route('music.artists.show', $artist) }}" class="hover:underline">{{ $artist->name }}</a>
+                                        @if(!$loop->last)<span> · </span>@endif
+                                    @endforeach
+                                    @if($track->album)
+                                        · <a href="{{ route('music.albums.show', $track->album) }}" class="hover:underline">{{ $track->album->name }}</a>
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="playlist-track-plays">
+                                <span class="playlist-track-plays__count">{{ $track->pivot->play_count }}</span>
+                                <span class="playlist-track-plays__label">plays</span>
+                            </div>
                         </div>
-                    </div>
-                @endforeach
-            </div>
+                    @endforeach
+                </div>
+            @endif
         @endif
     </x-ui.card>
 
