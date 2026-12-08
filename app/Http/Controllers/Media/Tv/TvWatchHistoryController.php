@@ -29,7 +29,7 @@ final class TvWatchHistoryController extends Controller
             $query->where('tv_seasons.id', $seasonId);
         }
 
-        $watches = $query->paginate(50)->withQueryString();
+        $watches = $query->paginate(25)->withQueryString();
         $seasons = $series->seasons->where('season_number', '>', 0)->sortBy('season_number');
 
         return view('pages.tv.watches', compact('series', 'watches', 'seasons', 'seasonId'));
@@ -52,7 +52,7 @@ final class TvWatchHistoryController extends Controller
             $query->where('tv_series.id', $seriesId);
         }
 
-        $watches    = $query->paginate(50)->withQueryString();
+        $watches    = $query->paginate(25)->withQueryString();
         $allSeries  = TvSeries::orderBy('name')->get(['id', 'name', 'name_en']);
 
         return view('pages.tv.watches-global', compact('watches', 'allSeries', 'seriesId'));
