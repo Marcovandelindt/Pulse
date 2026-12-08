@@ -53,8 +53,8 @@
                     @php $ep = $watch->episode; @endphp
                     <div class="tv-watch-item">
                         <div class="tv-watch-item__thumb">
-                            @if($ep->stillUrl())
-                                <img src="{{ $ep->stillUrl() }}" alt="{{ $ep->name }}" class="tv-watch-item__thumb-img">
+                            @if($series->poster_url)
+                                <img src="{{ $series->poster_url }}" alt="{{ $series->name }}" class="tv-watch-item__thumb-img">
                             @else
                                 <div class="tv-watch-item__thumb-placeholder"></div>
                             @endif

@@ -117,7 +117,6 @@ final class TMDBTVService
                     'air_date' => ! empty($ep['air_date']) ? $ep['air_date'] : null,
                     'runtime' => $ep['runtime'] ?? null,
                     'vote_average' => $ep['vote_average'] ?? null,
-                    'still_path' => $ep['still_path'] ?? null,
                 ],
             );
         }

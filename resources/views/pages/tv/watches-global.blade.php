@@ -47,11 +47,11 @@
         @else
             <div class="tv-watch-list">
                 @foreach($watches as $watch)
-                    @php $ep = $watch->episode; @endphp
+                    @php $ep = $watch->episode; $poster = $ep->season->series->poster_url; @endphp
                     <div class="tv-watch-item">
                         <div class="tv-watch-item__thumb">
-                            @if($ep->stillUrl())
-                                <img src="{{ $ep->stillUrl() }}" alt="{{ $ep->name }}" class="tv-watch-item__thumb-img">
+                            @if($poster)
+                                <img src="{{ $poster }}" alt="{{ $ep->season->series->name }}" class="tv-watch-item__thumb-img">
                             @else
                                 <div class="tv-watch-item__thumb-placeholder"></div>
                             @endif
