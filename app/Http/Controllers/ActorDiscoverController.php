@@ -14,7 +14,7 @@ final class ActorDiscoverController extends Controller
 {
     public function __invoke(Person $person, TMDBClient $client): JsonResponse
     {
-        $credits = $client->get("/person/{$person->tmdb_id}/combined_credits");
+        $credits = $client->getWithLanguage("/person/{$person->tmdb_id}/combined_credits", 'en-US');
 
         $existingMovieIds = Movie::pluck('tmdb_id')->flip();
         $existingTvIds = TvSeries::pluck('tmdb_id')->flip();
