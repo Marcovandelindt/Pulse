@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Models\Movie;
+use App\Models\Person;
+use App\Models\TvSeries;
+use App\Services\Tmdb\TMDBClient;
+use Illuminate\Http\JsonResponse;
+
+final class ActorDiscoverController extends Controller
+{
+    public function __invoke(Person $person, TMDBClient $client): JsonResponse
+    {
+        $credits = $client->get("/person/{$person->tmdb_id}/combined_credits");
+
+        $existingMovieIds = Movie::pluck('tmdb_id')->flip();
+        $existingTvIds = TvSeries::pluck('tmdb_id')->flip();
+
+        $imageBase = config('tmdb.image_base_url').config('tmdb.poster_sizes.small');
+
+        $results = collect($credits['cast'] ?? [])
+            ->filter(fn (array $item): bool => ($item['media_type'] === 'movie' && ! $existingMovieIds->has($item['id']))
+                || ($item['media_type'] === 'tv' && ! $existingTvIds->has($item['id']))
+            )
+            ->sortByDesc('popularity')
+            ->take(40)
+            ->map(fn (array $item): array => [
+                'tmdb_id' => $item['id'],
+                'media_type' => $item['media_type'],
+                'title' => $item['media_type'] === 'movie' ? ($item['title'] ?? '') : ($item['name'] ?? ''),
+                'year' => $this->extractYear($item),
+                'poster_url' => $item['poster_path'] ? $imageBase.$item['poster_path'] : null,
+                'character' => $item['character'] ?? null,
+                'add_url' => $item['media_type'] === 'movie'
+                    ? route('movies.store')
+                    : route('tv.store'),
+            ])
+            ->values();
+
+        return response()->json($results);
+    }
+
+    private function extractYear(array $item): ?string
+    {
+        $date = $item['media_type'] === 'movie'
+            ? ($item['release_date'] ?? null)
+            : ($item['first_air_date'] ?? null);
+
+        return $date ? substr($date, 0, 4) : null;
+    }
+}

@@ -1536,3 +1536,210 @@
     color: var(--color-text-primary);
 }
 
+
+/* ── Actor discover ───────────────────────────────── */
+
+.media-cast__member--discover {
+    background:  none;
+    border:      none;
+    padding:     0;
+    cursor:      pointer;
+    text-align:  left;
+    width:       100%;
+    color:       inherit;
+}
+
+.media-cast__profile-link {
+    position:        absolute;
+    top:             0.25rem;
+    right:           2rem;
+    z-index:         1;
+    width:           1.375rem;
+    height:          1.375rem;
+    display:         none;
+    align-items:     center;
+    justify-content: center;
+    background:      rgba(0, 0, 0, 0.6);
+    color:           var(--color-text-muted);
+    border-radius:   50%;
+    transition:      color var(--transition-base), background var(--transition-base);
+}
+
+.media-cast__item:hover .media-cast__profile-link {
+    display: flex;
+}
+
+.media-cast__profile-link:hover {
+    color:      var(--color-text-primary);
+    background: rgba(0, 0, 0, 0.8);
+}
+
+/* ── Discover modal ───────────────────────────────── */
+
+.discover-modal__backdrop {
+    position:         fixed;
+    inset:            0;
+    background:       rgba(0, 0, 0, 0.7);
+    z-index:          50;
+    display:          flex;
+    align-items:      center;
+    justify-content:  center;
+    padding:          1.5rem;
+}
+
+.discover-modal {
+    background:    var(--color-bg-secondary);
+    border:        1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    width:         100%;
+    max-width:     42rem;
+    max-height:    80vh;
+    display:       flex;
+    flex-direction: column;
+    box-shadow:    0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.discover-modal__header {
+    display:         flex;
+    align-items:     flex-start;
+    justify-content: space-between;
+    padding:         1.25rem 1.5rem;
+    border-bottom:   1px solid var(--color-border);
+    flex-shrink:     0;
+}
+
+.discover-modal__title {
+    font-size:   1rem;
+    font-weight: 600;
+    color:       var(--color-text-primary);
+}
+
+.discover-modal__subtitle {
+    font-size:  0.8125rem;
+    color:      var(--color-text-muted);
+    margin-top: 0.125rem;
+}
+
+.discover-modal__close {
+    background:  none;
+    border:      none;
+    color:       var(--color-text-muted);
+    font-size:   1.25rem;
+    line-height: 1;
+    cursor:      pointer;
+    padding:     0.25rem;
+    flex-shrink: 0;
+}
+
+.discover-modal__close:hover {
+    color: var(--color-text-primary);
+}
+
+.discover-modal__body {
+    overflow-y: auto;
+    flex:       1;
+    padding:    1rem 1.5rem;
+}
+
+.discover-modal__loading {
+    display:         flex;
+    align-items:     center;
+    justify-content: center;
+    gap:             0.75rem;
+    padding:         3rem 0;
+    color:           var(--color-text-muted);
+    font-size:       0.875rem;
+}
+
+.discover-modal__empty {
+    text-align:  center;
+    padding:     3rem 0;
+    color:       var(--color-text-muted);
+    font-size:   0.875rem;
+}
+
+.discover-modal__grid {
+    display:        flex;
+    flex-direction: column;
+    gap:            0.5rem;
+}
+
+.discover-item {
+    display:     flex;
+    align-items: center;
+    gap:         0.875rem;
+    padding:     0.625rem 0.75rem;
+    border-radius: var(--radius-md);
+    transition:  background var(--transition-base);
+}
+
+.discover-item:hover {
+    background: var(--color-bg-tertiary);
+}
+
+.discover-item__poster-wrap {
+    position:    relative;
+    flex-shrink: 0;
+}
+
+.discover-item__poster {
+    width:         2.75rem;
+    aspect-ratio:  2/3;
+    object-fit:    cover;
+    border-radius: var(--radius-sm);
+    background:    var(--color-bg-tertiary);
+    display:       block;
+}
+
+.discover-item__type {
+    position:      absolute;
+    bottom:        0.125rem;
+    right:         0.125rem;
+    font-size:     0.5625rem;
+    font-weight:   700;
+    padding:       0.1rem 0.3rem;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    line-height:   1.4;
+}
+
+.discover-item__type--movie {
+    background: rgba(99, 102, 241, 0.9);
+    color:      #fff;
+}
+
+.discover-item__type--tv {
+    background: rgba(20, 184, 166, 0.9);
+    color:      #fff;
+}
+
+.discover-item__info {
+    flex:      1;
+    min-width: 0;
+}
+
+.discover-item__title {
+    font-size:     0.875rem;
+    font-weight:   500;
+    color:         var(--color-text-primary);
+    white-space:   nowrap;
+    overflow:      hidden;
+    text-overflow: ellipsis;
+}
+
+.discover-item__meta {
+    font-size:  0.75rem;
+    color:      var(--color-text-muted);
+    margin-top: 0.125rem;
+    display:    flex;
+    gap:        0.25rem;
+}
+
+.discover-item__action {
+    flex-shrink: 0;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}

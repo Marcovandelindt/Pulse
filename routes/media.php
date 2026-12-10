@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\ActorDiscoverController;
 use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\Media\Movies\MovieController;
 use App\Http\Controllers\Media\Movies\MovieSearchController;
@@ -59,4 +60,5 @@ Route::get('/search', [GlobalSearchController::class, 'index'])->name('search');
 Route::get('/actors', [PeopleController::class, 'index'])->name('actors.index');
 Route::get('/actors/favorites', [PeopleController::class, 'favorites'])->name('actors.favorites');
 Route::patch('/actors/{person}/favorite', ToggleFavoritePersonController::class)->name('actors.favorite.toggle');
+Route::get('/actors/{person}/discover', ActorDiscoverController::class)->name('actors.discover');
 Route::get('/actors/{person}', [PeopleController::class, 'show'])->name('actors.show');
