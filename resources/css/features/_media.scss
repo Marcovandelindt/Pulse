@@ -1760,6 +1760,16 @@
     overflow:          hidden;
 }
 
+.discover-item__tmdb-link {
+    color:           inherit;
+    text-decoration: none;
+}
+
+.discover-item__tmdb-link:hover {
+    text-decoration: underline;
+    color:           var(--color-brand-light);
+}
+
 .discover-item__original {
     font-size:   0.75rem;
     font-weight: 400;

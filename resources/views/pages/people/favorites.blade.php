@@ -160,7 +160,7 @@
                                     </div>
                                     <div class="discover-item__info">
                                         <div class="discover-item__title">
-                                            <span x-text="item.title"></span>
+                                            <a :href="item.tmdb_url" target="_blank" rel="noopener" class="discover-item__tmdb-link" x-text="item.title"></a>
                                             <template x-if="item.original_title">
                                                 <span class="discover-item__original" x-text="'(' + item.original_title + ')'"></span>
                                             </template>

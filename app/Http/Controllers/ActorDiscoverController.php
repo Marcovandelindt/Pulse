@@ -68,6 +68,7 @@ final class ActorDiscoverController extends Controller
                     'add_url' => $item['media_type'] === 'movie'
                         ? route('movies.store')
                         : route('tv.store'),
+                    'tmdb_url' => 'https://www.themoviedb.org/'.$item['media_type'].'/'.$item['id'],
                 ];
             })
             ->values();
