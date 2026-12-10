@@ -174,6 +174,9 @@
                                                 <span x-text="'· ' + item.character"></span>
                                             </template>
                                         </div>
+                                        <template x-if="item.overview">
+                                            <div class="discover-item__overview" x-text="item.overview"></div>
+                                        </template>
                                     </div>
                                     <div class="discover-item__action">
                                         <template x-if="item.added">

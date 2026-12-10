@@ -1732,6 +1732,17 @@
     color: #f59e0b;
 }
 
+.discover-item__overview {
+    font-size:         0.75rem;
+    color:             var(--color-text-muted);
+    margin-top:        0.375rem;
+    line-height:       1.5;
+    display:           -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow:          hidden;
+}
+
 .discover-item__original {
     font-size:   0.75rem;
     font-weight: 400;
