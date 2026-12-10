@@ -13,11 +13,22 @@
             description="Mark actors as favorite from their profile page or from any cast list."
         />
     @else
+        <div x-data="{ search: '' }">
+            <input
+                type="search"
+                x-model="search"
+                placeholder="Search favorite actors…"
+                class="cast-search-input mb-4"
+                autofocus
+            >
+
         <div class="media-cast media-cast--grid">
             @foreach ($people as $person)
                 <div
                     class="media-cast__item"
+                    data-name="{{ Str::lower(($person->name_en ?? $person->name) . ' ' . $person->name) }}"
                     x-data="{ favorite: true }"
+                    x-show="!search || $el.dataset.name.includes(search.toLowerCase())"
                 >
                     <a href="{{ route('actors.show', $person) }}" class="media-cast__member">
                         <img
@@ -57,6 +68,7 @@
                     </button>
                 </div>
             @endforeach
+        </div>
         </div>
     @endif
 
