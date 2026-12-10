@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\Media\Movies\MovieController;
 use App\Http\Controllers\Media\Movies\MovieSearchController;
 use App\Http\Controllers\Media\Movies\MovieStatsController;
 use App\Http\Controllers\Media\Movies\MovieWatchController;
-use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\Media\Tv\TvCastExclusionController;
 use App\Http\Controllers\Media\Tv\TvRefreshController;
 use App\Http\Controllers\Media\Tv\TvSearchController;
@@ -15,6 +15,7 @@ use App\Http\Controllers\Media\Tv\TvStatsController;
 use App\Http\Controllers\Media\Tv\TvWatchController;
 use App\Http\Controllers\Media\Tv\TvWatchHistoryController;
 use App\Http\Controllers\PeopleController;
+use App\Http\Controllers\ToggleFavoritePersonController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('movies')->name('movies.')->group(function () {
@@ -56,4 +57,6 @@ Route::prefix('tv')->name('tv.')->group(function () {
 Route::get('/search', [GlobalSearchController::class, 'index'])->name('search');
 
 Route::get('/actors', [PeopleController::class, 'index'])->name('actors.index');
+Route::get('/actors/favorites', [PeopleController::class, 'favorites'])->name('actors.favorites');
+Route::patch('/actors/{person}/favorite', ToggleFavoritePersonController::class)->name('actors.favorite.toggle');
 Route::get('/actors/{person}', [PeopleController::class, 'show'])->name('actors.show');

@@ -1449,6 +1449,40 @@
     position: relative;
 }
 
+.media-cast__favorite-btn {
+    position:        absolute;
+    top:             0.25rem;
+    left:            0.25rem;
+    z-index:         1;
+    width:           1.375rem;
+    height:          1.375rem;
+    display:         none;
+    align-items:     center;
+    justify-content: center;
+    background:      rgba(0, 0, 0, 0.6);
+    color:           var(--color-text-muted);
+    border:          none;
+    border-radius:   50%;
+    cursor:          pointer;
+    padding:         0;
+    transition:      color var(--transition-base), background var(--transition-base);
+}
+
+.media-cast__favorite-btn--active {
+    display:    flex;
+    color:      #f43f5e;
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.media-cast__item:hover .media-cast__favorite-btn {
+    display: flex;
+}
+
+.media-cast__favorite-btn:hover {
+    color:      #f43f5e;
+    background: rgba(0, 0, 0, 0.8);
+}
+
 .media-cast__exclude-form {
     position: absolute;
     top:      0.25rem;

@@ -15,7 +15,14 @@ final class Person extends Model
     /** @use HasFactory<PersonFactory> */
     use HasFactory;
 
-    protected $fillable = ['tmdb_id', 'name', 'name_en', 'profile_path'];
+    protected $fillable = ['tmdb_id', 'name', 'name_en', 'profile_path', 'is_favorite'];
+
+    protected function casts(): array
+    {
+        return [
+            'is_favorite' => 'boolean',
+        ];
+    }
 
     public function movies(): BelongsToMany
     {

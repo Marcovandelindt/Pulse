@@ -21,24 +21,24 @@ final class PeopleController extends Controller
             $people = Person::query()
                 ->where(function ($q) use ($search) {
                     $q->where('people.name', 'like', "%{$search}%")
-                      ->orWhere('people.name_en', 'like', "%{$search}%")
-                      ->orWhereExists(fn ($sub) => $sub
-                          ->from('movie_person')
-                          ->whereColumn('movie_person.person_id', 'people.id')
-                          ->where('movie_person.character', 'like', "%{$search}%")
-                          ->where('movie_person.department', 'Acting'))
-                      ->orWhereExists(fn ($sub) => $sub
-                          ->from('tv_series_person')
-                          ->whereColumn('tv_series_person.person_id', 'people.id')
-                          ->where('tv_series_person.character', 'like', "%{$search}%")
-                          ->where('tv_series_person.department', 'Acting'));
+                        ->orWhere('people.name_en', 'like', "%{$search}%")
+                        ->orWhereExists(fn ($sub) => $sub
+                            ->from('movie_person')
+                            ->whereColumn('movie_person.person_id', 'people.id')
+                            ->where('movie_person.character', 'like', "%{$search}%")
+                            ->where('movie_person.department', 'Acting'))
+                        ->orWhereExists(fn ($sub) => $sub
+                            ->from('tv_series_person')
+                            ->whereColumn('tv_series_person.person_id', 'people.id')
+                            ->where('tv_series_person.character', 'like', "%{$search}%")
+                            ->where('tv_series_person.department', 'Acting'));
                 })
                 ->withCount([
-                    'movies'   => fn ($q) => $q->where('movie_person.department', 'Acting'),
+                    'movies' => fn ($q) => $q->where('movie_person.department', 'Acting'),
                     'tvSeries' => fn ($q) => $q->where('tv_series_person.department', 'Acting'),
                 ])
                 ->with([
-                    'movies'   => fn ($q) => $q->where('movie_person.department', 'Acting')->orderBy('movie_person.cast_order'),
+                    'movies' => fn ($q) => $q->where('movie_person.department', 'Acting')->orderBy('movie_person.cast_order'),
                     'tvSeries' => fn ($q) => $q->where('tv_series_person.department', 'Acting')->orderByDesc('tv_series_person.episode_count'),
                 ])
                 ->orderBy('people.name')
@@ -47,7 +47,7 @@ final class PeopleController extends Controller
         } else {
             $people = Person::query()
                 ->withCount([
-                    'movies'   => fn ($q) => $q->where('movie_person.department', 'Acting'),
+                    'movies' => fn ($q) => $q->where('movie_person.department', 'Acting'),
                     'tvSeries' => fn ($q) => $q->where('tv_series_person.department', 'Acting'),
                 ])
                 ->addSelect(DB::raw("(
@@ -95,15 +95,28 @@ final class PeopleController extends Controller
                 ) as prominence_score"))
                 ->where(function ($q) {
                     $q->whereHas('movies', fn ($q) => $q->where('movie_person.department', 'Acting'))
-                      ->orWhereHas('tvSeries', fn ($q) => $q
-                          ->where('tv_series_person.department', 'Acting')
-                          ->where('exclude_cast', false));
+                        ->orWhereHas('tvSeries', fn ($q) => $q
+                            ->where('tv_series_person.department', 'Acting')
+                            ->where('exclude_cast', false));
                 })
                 ->orderByDesc('prominence_score')
                 ->paginate(25);
         }
 
         return view('pages.people.index', compact('people', 'search'));
+    }
+
+    public function favorites(): View
+    {
+        $people = Person::where('is_favorite', true)
+            ->withCount([
+                'movies' => fn ($q) => $q->where('movie_person.department', 'Acting'),
+                'tvSeries' => fn ($q) => $q->where('tv_series_person.department', 'Acting'),
+            ])
+            ->orderBy('name')
+            ->get();
+
+        return view('pages.people.favorites', compact('people'));
     }
 
     public function show(Person $person): View

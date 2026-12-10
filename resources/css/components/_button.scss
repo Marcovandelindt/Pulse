@@ -43,6 +43,12 @@
     background: rgba(239, 68, 68, 0.1);
 }
 
+.btn--favorite-active {
+    color:        #f43f5e;
+    border-color: rgba(244, 63, 94, 0.4);
+    background:   rgba(244, 63, 94, 0.08);
+}
+
 .btn--sm {
     padding:   0.375rem 0.625rem;
     font-size: 0.8125rem;
