@@ -21,10 +21,20 @@ final class ActorDiscoverController extends Controller
 
         $imageBase = config('tmdb.image_base_url').config('tmdb.poster_sizes.small');
 
+        $excludedGenres = [
+            10767, // Talk
+            10763, // News
+            10764, // Reality
+        ];
+
         $results = collect($credits['cast'] ?? [])
             ->filter(fn (array $item): bool => ($item['media_type'] === 'movie' && ! $existingMovieIds->has($item['id']))
                 || ($item['media_type'] === 'tv' && ! $existingTvIds->has($item['id']))
             )
+            ->filter(fn (array $item): bool => empty(
+                array_intersect($item['genre_ids'] ?? [], $excludedGenres)
+            ))
+            ->filter(fn (array $item): bool => ($item['vote_count'] ?? 0) >= 20)
             ->sortByDesc('popularity')
             ->take(40)
             ->map(function (array $item) use ($imageBase): array {
