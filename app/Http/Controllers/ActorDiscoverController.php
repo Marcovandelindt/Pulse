@@ -27,17 +27,25 @@ final class ActorDiscoverController extends Controller
             )
             ->sortByDesc('popularity')
             ->take(40)
-            ->map(fn (array $item): array => [
-                'tmdb_id' => $item['id'],
-                'media_type' => $item['media_type'],
-                'title' => $item['media_type'] === 'movie' ? ($item['title'] ?? '') : ($item['name'] ?? ''),
-                'year' => $this->extractYear($item),
-                'poster_url' => $item['poster_path'] ? $imageBase.$item['poster_path'] : null,
-                'character' => $item['character'] ?? null,
-                'add_url' => $item['media_type'] === 'movie'
-                    ? route('movies.store')
-                    : route('tv.store'),
-            ])
+            ->map(function (array $item) use ($imageBase): array {
+                $title = $item['media_type'] === 'movie' ? ($item['title'] ?? '') : ($item['name'] ?? '');
+                $originalTitle = $item['media_type'] === 'movie'
+                    ? ($item['original_title'] ?? null)
+                    : ($item['original_name'] ?? null);
+
+                return [
+                    'tmdb_id' => $item['id'],
+                    'media_type' => $item['media_type'],
+                    'title' => $title,
+                    'original_title' => $originalTitle !== $title ? $originalTitle : null,
+                    'year' => $this->extractYear($item),
+                    'poster_url' => $item['poster_path'] ? $imageBase.$item['poster_path'] : null,
+                    'character' => $item['character'] ?? null,
+                    'add_url' => $item['media_type'] === 'movie'
+                        ? route('movies.store')
+                        : route('tv.store'),
+                ];
+            })
             ->values();
 
         return response()->json($results);

@@ -159,7 +159,12 @@
                                         <span class="discover-item__type" :class="item.media_type === 'movie' ? 'discover-item__type--movie' : 'discover-item__type--tv'" x-text="item.media_type === 'movie' ? 'Film' : 'TV'"></span>
                                     </div>
                                     <div class="discover-item__info">
-                                        <div class="discover-item__title" x-text="item.title"></div>
+                                        <div class="discover-item__title">
+                                            <span x-text="item.title"></span>
+                                            <template x-if="item.original_title">
+                                                <span class="discover-item__original" x-text="'(' + item.original_title + ')'"></span>
+                                            </template>
+                                        </div>
                                         <div class="discover-item__meta">
                                             <span x-text="item.year ?? '—'"></span>
                                             <template x-if="item.character">

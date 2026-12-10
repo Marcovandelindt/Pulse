@@ -1728,6 +1728,13 @@
     text-overflow: ellipsis;
 }
 
+.discover-item__original {
+    font-size:   0.75rem;
+    font-weight: 400;
+    color:       var(--color-text-muted);
+    margin-left: 0.25rem;
+}
+
 .discover-item__meta {
     font-size:  0.75rem;
     color:      var(--color-text-muted);
