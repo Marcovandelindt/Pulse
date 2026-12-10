@@ -39,6 +39,7 @@ final class ActorDiscoverController extends Controller
                     'title' => $title,
                     'original_title' => $originalTitle !== $title ? $originalTitle : null,
                     'year' => $this->extractYear($item),
+                    'rating' => isset($item['vote_average']) ? round((float) $item['vote_average'], 1) : null,
                     'poster_url' => $item['poster_path'] ? $imageBase.$item['poster_path'] : null,
                     'character' => $item['character'] ?? null,
                     'add_url' => $item['media_type'] === 'movie'

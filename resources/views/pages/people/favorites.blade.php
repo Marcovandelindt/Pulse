@@ -167,6 +167,9 @@
                                         </div>
                                         <div class="discover-item__meta">
                                             <span x-text="item.year ?? '—'"></span>
+                                            <template x-if="item.rating">
+                                                <span class="discover-item__rating" x-text="'★ ' + item.rating"></span>
+                                            </template>
                                             <template x-if="item.character">
                                                 <span x-text="'· ' + item.character"></span>
                                             </template>
