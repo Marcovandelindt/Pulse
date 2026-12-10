@@ -112,10 +112,12 @@
                             class="media-director__photo"
                         >
                         <div>
-                            <div class="media-director__name">{{ $director->name_en ?? $director->name }}</div>
-                            @if($director->name_en)
-                                <div class="media-cast__native-name">{{ $director->name }}</div>
-                            @endif
+                            <div class="media-director__name">
+                                {{ $director->name }}
+                                @if($director->name_en)
+                                    <span class="media-cast__name-romanized">({{ $director->name_en }})</span>
+                                @endif
+                            </div>
                             <div class="media-director__label">Director</div>
                         </div>
                     </a>
@@ -152,10 +154,12 @@
                                     alt="{{ $person->name }}"
                                     class="media-cast__photo"
                                 >
-                                <div class="media-cast__name">{{ $person->name_en ?? $person->name }}</div>
-                                @if($person->name_en)
-                                    <div class="media-cast__native-name">{{ $person->name }}</div>
-                                @endif
+                                <div class="media-cast__name">
+                                    {{ $person->name }}
+                                    @if($person->name_en)
+                                        <span class="media-cast__name-romanized">({{ $person->name_en }})</span>
+                                    @endif
+                                </div>
                                 @if ($person->pivot->character)
                                     <div class="media-cast__role">{{ $person->pivot->character }}</div>
                                 @endif

@@ -212,10 +212,12 @@ foreach ($series->seasons as $season) {
                                         alt="{{ $person->name }}"
                                         class="media-cast__photo"
                                     >
-                                    <div class="media-cast__name">{{ $person->name_en ?? $person->name }}</div>
-                                    @if($person->name_en)
-                                        <div class="media-cast__native-name">{{ $person->name }}</div>
-                                    @endif
+                                    <div class="media-cast__name">
+                                        {{ $person->name }}
+                                        @if($person->name_en)
+                                            <span class="media-cast__name-romanized">({{ $person->name_en }})</span>
+                                        @endif
+                                    </div>
                                     @if ($person->pivot->character)
                                         <div class="media-cast__role">{{ $person->pivot->character }}</div>
                                     @endif

@@ -590,10 +590,10 @@
     line-height: 1.2;
 }
 
-.media-cast__native-name {
-    font-size:  0.6875rem;
-    color:      var(--color-text-muted);
-    margin-top: 0.125rem;
+.media-cast__name-romanized {
+    font-size:   0.6875rem;
+    font-weight: 400;
+    color:       var(--color-text-muted);
 }
 
 .media-cast__role {
