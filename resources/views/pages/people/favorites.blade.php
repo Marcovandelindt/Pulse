@@ -174,6 +174,13 @@
                                                 <span x-text="'· ' + item.character"></span>
                                             </template>
                                         </div>
+                                        <template x-if="item.genres && item.genres.length">
+                                            <div class="discover-item__genres">
+                                                <template x-for="genre in item.genres" :key="genre">
+                                                    <span class="discover-item__genre" x-text="genre"></span>
+                                                </template>
+                                            </div>
+                                        </template>
                                         <template x-if="item.overview">
                                             <div class="discover-item__overview" x-text="item.overview"></div>
                                         </template>
