@@ -72,6 +72,24 @@
         </p>
     @endif
 
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3" style="margin-bottom: 1.5rem;">
+        <x-stats.stat-card
+            label="Listening time this week"
+            :value="$weeklyListeningTime ?: '0m'"
+            icon="clock"
+        />
+        <x-stats.stat-card
+            label="Tracks played this week"
+            :value="number_format($weeklyTrackCount)"
+            icon="play"
+        />
+        <x-stats.stat-card
+            label="Top genre this week"
+            :value="$weeklyTopGenre ? ucfirst($weeklyTopGenre) : '—'"
+            icon="tag"
+        />
+    </div>
+
     @if($obsessionSlides->isNotEmpty())
         <div
             class="media-slider media-slider--blur"

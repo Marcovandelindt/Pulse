@@ -23,12 +23,43 @@ final class MusicDashboardQuery
     /** @return array<string, mixed> */
     public function handle(): array
     {
+        $weekStart = now()->startOfWeek();
+        $weekEnd = now()->endOfWeek();
+
+        $weeklyTrackCount = Play::whereBetween('played_at', [$weekStart, $weekEnd])->count();
+
+        $weeklyMinutesRaw = (int) round(
+            Play::whereBetween('plays.played_at', [$weekStart, $weekEnd])
+                ->join('tracks', 'plays.track_id', '=', 'tracks.id')
+                ->sum('tracks.duration_ms') / 60000
+        );
+        $weeklyListeningTime = $weeklyMinutesRaw >= 60
+            ? floor($weeklyMinutesRaw / 60).'h '.($weeklyMinutesRaw % 60).'m'
+            : $weeklyMinutesRaw.'m';
+
+        $weekTrackIds = Play::whereBetween('played_at', [$weekStart, $weekEnd])
+            ->pluck('track_id')
+            ->unique();
+
+        $weeklyTopGenre = Artist::select('artists.genres')
+            ->join('track_artists', 'artists.id', '=', 'track_artists.artist_id')
+            ->whereIn('track_artists.track_id', $weekTrackIds)
+            ->where('track_artists.is_primary', true)
+            ->whereNotNull('artists.genres')
+            ->get()
+            ->pluck('genres')
+            ->flatten()
+            ->countBy()
+            ->sortDesc()
+            ->keys()
+            ->first();
+
         $recentPlays = Play::with(['track.album', 'track.artists'])
             ->orderByDesc('played_at')
             ->paginate(20);
 
         $topTracksThisWeek = Play::selectRaw('track_id, count(*) as play_count')
-            ->whereBetween('played_at', [now()->startOfWeek(), now()->endOfWeek()])
+            ->whereBetween('played_at', [$weekStart, $weekEnd])
             ->groupBy('track_id')
             ->orderByDesc('play_count')
             ->limit(5)
@@ -40,7 +71,7 @@ final class MusicDashboardQuery
             ->join('track_artists', 'artists.id', '=', 'track_artists.artist_id')
             ->join('tracks', 'track_artists.track_id', '=', 'tracks.id')
             ->join('plays', 'tracks.id', '=', 'plays.track_id')
-            ->whereBetween('plays.played_at', [now()->startOfWeek(), now()->endOfWeek()])
+            ->whereBetween('plays.played_at', [$weekStart, $weekEnd])
             ->where('track_artists.is_primary', true)
             ->groupBy('artists.id', 'artists.spotify_artist_id', 'artists.name', 'artists.image_url', 'artists.genres', 'artists.popularity', 'artists.created_at', 'artists.updated_at')
             ->orderByDesc('play_count')
@@ -81,6 +112,9 @@ final class MusicDashboardQuery
         $playlists = SpotifyPlaylist::orderByDesc('created_at')->get();
 
         return compact(
+            'weeklyTrackCount',
+            'weeklyListeningTime',
+            'weeklyTopGenre',
             'recentPlays',
             'topTracksThisWeek',
             'topArtistsThisWeek',
