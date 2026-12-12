@@ -122,6 +122,12 @@
                         <div class="text-xs font-medium uppercase tracking-wide" style="color: var(--color-text-muted)">Price</div>
                         <div class="text-lg font-bold" style="color: var(--color-text-primary)">€{{ number_format($game->price, 2) }}</div>
                     </div>
+                    @if($game->price_per_hour !== null)
+                        <div>
+                            <div class="text-xs font-medium uppercase tracking-wide" style="color: var(--color-text-muted)">Per Hour</div>
+                            <div class="text-lg font-bold" style="color: var(--color-text-primary)">€{{ number_format($game->price_per_hour, 2) }}</div>
+                        </div>
+                    @endif
                 @endif
             </div>
         </div>

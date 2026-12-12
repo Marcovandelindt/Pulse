@@ -91,7 +91,7 @@
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
                     <span class="text-sm" style="color: var(--color-text-muted)">Sort:</span>
-                    @foreach(['hours' => 'Most Played', 'name' => 'Name', 'last_played' => 'Last Played', 'completion' => 'Completion'] as $key => $label)
+                    @foreach(['hours' => 'Most Played', 'name' => 'Name', 'last_played' => 'Last Played', 'completion' => 'Completion', 'roi' => 'ROI'] as $key => $label)
                         <a
                             href="{{ route('playstation.index', array_filter(['sort' => $key, 'platform' => $platform ?: null, 'search' => $search ?: null, 'completed' => $completedParam])) }}"
                             class="btn btn--sm {{ $sort === $key ? 'btn--primary' : 'btn--secondary' }}"
@@ -202,6 +202,9 @@
                                     {{ number_format($game->calculated_hours, 1) }}h
                                     @if($game->trophy_list_count > 0)
                                         · 🏆 {{ $game->earned_trophy_count }}/{{ $game->trophy_list_count }}
+                                    @endif
+                                    @if($game->price_per_hour !== null)
+                                        · €{{ number_format($game->price_per_hour, 2) }}/hr
                                     @endif
                                 </div>
                             </div>

@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
  * @property string $label
+ * @property float $calculated_hours
+ * @property float|null $price_per_hour
  */
 final class PlayStationGame extends Model
 {
@@ -104,6 +106,20 @@ final class PlayStationGame extends Model
     public function todos(): HasMany
     {
         return $this->hasMany(PlayStationGameTodo::class)->orderByRaw('completed_at IS NOT NULL')->orderBy('order');
+    }
+
+    /** @return Attribute<float|null, never> */
+    protected function pricePerHour(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                if (! $this->price || $this->calculated_hours <= 0) {
+                    return null;
+                }
+
+                return round((float) $this->price / $this->calculated_hours, 2);
+            }
+        );
     }
 
     protected function label(): Attribute
